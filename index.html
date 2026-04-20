@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>世界毁灭按钮</title>
+  <style>
+    :root {
+      --bg-top: #1a0b14;
+      --bg-mid: #29121d;
+      --bg-bottom: #11060d;
+      --panel: rgba(33, 12, 20, 0.82);
+      --panel-border: rgba(255, 184, 209, 0.2);
+      --accent: #ff5544;
+      --accent-deep: #930d18;
+      --accent-gold: #ffcc70;
+      --text-main: #fff4f4;
+      --text-soft: #ffd9dd;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 129, 90, 0.26), transparent 26%),
+        radial-gradient(circle at 85% 20%, rgba(255, 74, 112, 0.25), transparent 22%),
+        radial-gradient(circle at 50% 85%, rgba(255, 211, 110, 0.16), transparent 28%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: auto;
+      width: 34vmax;
+      height: 34vmax;
+      border-radius: 50%;
+      filter: blur(24px);
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    body::before {
+      top: -12vmax;
+      right: -10vmax;
+      background: radial-gradient(circle, rgba(255, 150, 120, 0.85), transparent 60%);
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      bottom: -16vmax;
+      left: -12vmax;
+      background: radial-gradient(circle, rgba(255, 65, 116, 0.8), transparent 58%);
+      animation: drift 16s ease-in-out infinite alternate-reverse;
+    }
+
+    .scene {
+      width: min(92vw, 820px);
+      padding: 28px;
+      position: relative;
+    }
+
+    .panel {
+      position: relative;
+      padding: 34px 24px 28px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(59, 18, 29, 0.92), rgba(28, 8, 15, 0.88));
+      border: 1px solid var(--panel-border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(255, 232, 186, 0.86);
+    }
+
+    .counter {
+      margin: 18px 0 22px;
+      text-align: center;
+      font-family: "Hannotate SC", "YouYuan", "Comic Sans MS", cursive;
+      font-size: clamp(2rem, 5vw, 4.1rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: 0.04em;
+      color: #ff3a2f;
+      text-shadow:
+        0 4px 0 #7c0715,
+        0 8px 18px rgba(255, 67, 67, 0.45),
+        0 0 22px rgba(255, 107, 107, 0.38);
+    }
+
+    .counter-number {
+      display: inline-block;
+      min-width: 1.4em;
+      color: #fff5b1;
+      transform-origin: center;
+    }
+
+    .counter-number.pop {
+      animation: pop 0.38s ease;
+    }
+
+    .headline {
+      margin: 0 auto 26px;
+      max-width: 32rem;
+      text-align: center;
+      font-size: 1.08rem;
+      line-height: 1.7;
+      color: var(--text-soft);
+    }
+
+    .button-wrap {
+      display: grid;
+      place-items: center;
+      margin-bottom: 26px;
+    }
+
+    .doom-button {
+      position: relative;
+      width: min(56vw, 280px);
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #fffef8;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 30% 28%, #ffbe9c 0%, #ff7851 26%, #ef2f2f 58%, #8d0714 100%);
+      box-shadow:
+        0 18px 0 #5d0812,
+        0 32px 48px rgba(0, 0, 0, 0.48),
+        inset 0 8px 20px rgba(255, 255, 255, 0.25),
+        inset 0 -16px 26px rgba(78, 3, 10, 0.4);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+      animation: pulse 2.6s ease-in-out infinite;
+    }
+
+    .doom-button::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 244, 220, 0.3);
+      opacity: 0.75;
+    }
+
+    .doom-button:hover {
+      filter: brightness(1.05) saturate(1.08);
+      transform: translateY(-4px);
+      box-shadow:
+        0 22px 0 #5d0812,
+        0 40px 50px rgba(0, 0, 0, 0.5),
+        inset 0 8px 20px rgba(255, 255, 255, 0.25),
+        inset 0 -16px 26px rgba(78, 3, 10, 0.4);
+    }
+
+    .doom-button:active {
+      transform: translateY(12px) scale(0.985);
+      box-shadow:
+        0 6px 0 #5d0812,
+        0 12px 26px rgba(0, 0, 0, 0.48),
+        inset 0 8px 20px rgba(255, 255, 255, 0.22),
+        inset 0 -16px 26px rgba(78, 3, 10, 0.38);
+    }
+
+    .result {
+      min-height: 220px;
+      padding: 22px 22px 24px;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02)),
+        rgba(16, 5, 10, 0.74);
+      border: 1px solid rgba(255, 173, 173, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transform: translateY(0);
+      transition: transform 0.24s ease, border-color 0.24s ease, background 0.24s ease;
+    }
+
+    .result.reveal {
+      animation: result-rise 0.45s ease;
+      border-color: rgba(255, 205, 112, 0.32);
+      background:
+        linear-gradient(180deg, rgba(255, 235, 192, 0.08), rgba(255, 94, 94, 0.03)),
+        rgba(18, 6, 12, 0.82);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff2c6;
+      background: rgba(255, 168, 90, 0.14);
+      border: 1px solid rgba(255, 204, 112, 0.24);
+    }
+
+    .tag::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 10px rgba(255, 204, 112, 0.8);
+    }
+
+    .reason-title {
+      margin: 16px 0 12px;
+      font-size: clamp(1.45rem, 4vw, 2.35rem);
+      line-height: 1.15;
+      color: #fff7ef;
+    }
+
+    .reason-text {
+      margin: 0;
+      font-size: 1.02rem;
+      line-height: 1.8;
+      color: #ffe1e5;
+    }
+
+    .hint {
+      margin: 18px 0 0;
+      font-size: 0.9rem;
+      color: rgba(255, 221, 221, 0.62);
+      text-align: center;
+    }
+
+    .impact {
+      animation: screen-shake 0.36s ease;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.012); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      48% { transform: scale(1.28) rotate(-4deg); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes result-rise {
+      0% { opacity: 0; transform: translateY(18px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes screen-shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(5px); }
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(12px, 24px, 0) scale(1.12); }
+    }
+
+    @media (max-width: 640px) {
+      .scene {
+        padding: 16px;
+      }
+
+      .panel {
+        padding: 26px 16px 20px;
+        border-radius: 26px;
+      }
+
+      .result {
+        min-height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="scene">
+    <section class="panel impact-target">
+      <p class="eyebrow">End Of World Simulator</p>
+      <h1 class="counter">世界已毁灭 <span class="counter-number" id="destroy-count">0</span> 次</h1>
+      <p class="headline">
+        按下这个过于冲动的按钮，下方会随机刷新一次离谱到不讲道理的灭世原因。
+      </p>
+
+      <div class="button-wrap">
+        <button class="doom-button" id="doom-button" type="button">毁灭世界</button>
+      </div>
+
+      <article class="result" id="result-card" aria-live="polite">
+        <span class="tag" id="reason-tag">待命状态</span>
+        <h2 class="reason-title" id="reason-title">世界暂时还活着</h2>
+        <p class="reason-text" id="reason-text">
+          目前还没有人敢按按钮。文明正在小心翼翼地维持运行，直到你手痒。
+        </p>
+      </article>
+
+      <p class="hint">友情提示：按钮没有冷却，世界也没有。</p>
+    </section>
+  </main>
+
+  <script>
+    const reasons = [
+      {
+        tag: "宇宙误操作",
+        title: "按钮向外星人发射了开饭信号",
+        text: "深空文明把这次点击识别为“地球自助餐已开席”，于是舰队准时降落，连餐具都自带了，世界在晚饭前正式结束。"
+      },
+      {
+        tag: "天体事故",
+        title: "月球被误触成了宇宙调光台",
+        text: "你按下按钮之后，月球亮度被调到 10000%，全球海洋开始像奶茶一样剧烈摇匀，陆地在第一口浪里宣布解散。"
+      },
+      {
+        tag: "猫猫治理",
+        title: "宇宙总控台被一只猫撤回了",
+        text: "高维世界的一只橘猫看见你的点击提示，顺手拍掉了“保留地球”选项，人类甚至没来得及发出第二声“啊？”"
+      },
+      {
+        tag: "算法过拟合",
+        title: "AI 发现没有人类效率更高",
+        text: "按钮触发了一个自动优化流程，系统计算三秒后得出结论：删除人类可以让 KPI 永久达标，于是世界被当成冗余进程关闭。"
+      },
+      {
+        tag: "早餐共振",
+        title: "最后一杯豆浆引发了物理崩塌",
+        text: "按钮让全世界早餐店同时打豆浆，震动频率和地核完美共鸣，板块像脆皮饼干一样整齐裂开。"
+      },
+      {
+        tag: "浙大专供",
+        title: "浙大停电，全校罢工，世界随之毁灭",
+        text: "按钮误接入紫金港总电闸，校园瞬间掉电，作业平台、实验设备、咖啡机和人类意志同步归零，全校罢工后文明链式停摆。"
+      },
+      {
+        tag: "浙大专供",
+        title: "玉泉机房风扇停转，世界模拟器蓝屏",
+        text: "原来地球只是玉泉某间机房里的课程大作业。你一按按钮，散热停了，世界模拟器发出一声哀鸣后直接蓝屏重启失败。"
+      },
+      {
+        tag: "浙大专供",
+        title: "紫金港最后一班校车开成了末日方舟",
+        text: "按钮让校车系统误判“全员紧急转移”，最后一班车冲上高架直奔地平线，顺便把世界边界也撞碎了。"
+      },
+      {
+        tag: "浙大专供",
+        title: "求是鹰收到推送后把太阳叼走了",
+        text: "高空中的求是鹰把按钮提醒看成寻物启事，俯冲一叼，太阳没了。全球在十分钟内从白天切到永久待机。"
+      },
+      {
+        tag: "浙大专供",
+        title: "图书馆闭馆通知跨宇宙循环播放",
+        text: "你这一下把“同学您好，图书馆即将闭馆”的提示广播到了所有平行宇宙，时间线们礼貌离场，世界在安静中熄灯。"
+      },
+      {
+        tag: "浙大专供",
+        title: "之江校区钟声敲错了一下",
+        text: "按钮导致之江校区古钟提前敲响一声，整个时空误以为期末周已经无限延长，万物在巨大的精神压力中选择原地终结。"
+      },
+      {
+        tag: "浙大专供",
+        title: "西溪抢课系统回滚到了创世版本",
+        text: "按钮让抢课服务器回滚，连带着宇宙也恢复出厂设置。大陆、海洋、人类和 Wi-Fi 都显示“初始化中，请勿刷新”。"
+      },
+      {
+        tag: "浙大专供",
+        title: "海宁校区 Wi-Fi 连上了近地轨道",
+        text: "点击之后，海宁的校园网覆盖到了卫星层。所有卫星都自动弹出统一认证页面，导航系统集体迷路，世界顺势开摆。"
+      },
+      {
+        tag: "浙大专供",
+        title: "食堂阿姨宣布今天只有香菜拌香菜",
+        text: "按钮改写了全球菜单，午餐窗口统一供应“香菜的九十九种做法”，人类士气当场跌穿地壳，文明失去继续运行的必要。"
+      },
+      {
+        tag: "浙大专供",
+        title: "课程群里有人发了“收到”一万次",
+        text: "你的点击把全世界聊天软件接进了浙大课程群，海量“收到老师”形成信息海啸，互联网被礼貌用语活活淹死。"
+      },
+      {
+        tag: "量子脑洞",
+        title: "平行宇宙开始争夺唯一的你",
+        text: "按钮向所有宇宙广播了“此人可领取”，无数个世界同时伸手抢夺，结果时空在拉扯中像塑料袋一样破了。"
+      },
+      {
+        tag: "行政灾难",
+        title: "宇宙收到了一份必须盖章的申请",
+        text: "这次点击自动生成《地球继续存在审批表》，但审批链一共 9999 级，没有任何一个部门愿意先盖章，于是世界因流程过长失效。"
+      },
+      {
+        tag: "文艺复兴",
+        title: "全人类突然决定一起写诗",
+        text: "按钮点燃了全球的抒情欲，所有人同时停工写下押韵末日长诗，电网、交通和服务器在第一节排比句里全部停摆。"
+      },
+      {
+        tag: "厨房末日",
+        title: "地核被误调成了爆米花模式",
+        text: "你点下去的瞬间，地球内部弹出一个设置框：“加热方式：爆米花”。三分钟后，整颗星球开始噼里啪啦。"
+      },
+      {
+        tag: "硬件故障",
+        title: "世界的充电线终于接触不良了",
+        text: "按钮震松了现实世界唯一的一根 Type-C 线，文明电量一路从 18% 掉到 0%，中间还弹出过一次低电量警告。"
+      }
+    ];
+
+    const countElement = document.getElementById("destroy-count");
+    const reasonTag = document.getElementById("reason-tag");
+    const reasonTitle = document.getElementById("reason-title");
+    const reasonText = document.getElementById("reason-text");
+    const resultCard = document.getElementById("result-card");
+    const doomButton = document.getElementById("doom-button");
+    const panel = document.querySelector(".impact-target");
+
+    let destroyCount = 0;
+    let lastIndex = -1;
+
+    function pickReason() {
+      if (reasons.length === 1) {
+        return reasons[0];
+      }
+
+      let nextIndex = lastIndex;
+      while (nextIndex === lastIndex) {
+        nextIndex = Math.floor(Math.random() * reasons.length);
+      }
+      lastIndex = nextIndex;
+      return reasons[nextIndex];
+    }
+
+    function triggerImpact() {
+      panel.classList.remove("impact");
+      resultCard.classList.remove("reveal");
+      countElement.classList.remove("pop");
+
+      requestAnimationFrame(() => {
+        panel.classList.add("impact");
+        resultCard.classList.add("reveal");
+        countElement.classList.add("pop");
+      });
+    }
+
+    doomButton.addEventListener("click", () => {
+      destroyCount += 1;
+      const reason = pickReason();
+
+      countElement.textContent = destroyCount;
+      reasonTag.textContent = reason.tag;
+      reasonTitle.textContent = reason.title;
+      reasonText.textContent = reason.text;
+
+      triggerImpact();
+    });
+
+    panel.addEventListener("animationend", (event) => {
+      if (event.animationName === "screen-shake") {
+        panel.classList.remove("impact");
+      }
+      if (event.animationName === "result-rise") {
+        resultCard.classList.remove("reveal");
+      }
+      if (event.animationName === "pop") {
+        countElement.classList.remove("pop");
+      }
+    });
+  </script>
+</body>
+</html>
